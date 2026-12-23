@@ -1,0 +1,250 @@
+/*
+ * SND Live Preview - Admin
+ *
+ * Das Panel liegt fixiert rechts, #wpcontent macht ihm per margin-right
+ * Platz. Die Breite steht in --snd-lp-width und wird per JS gesetzt
+ * (Ziehgriff am linken Rand).
+ */
+
+:root {
+	--snd-lp-width: 50vw;
+	--snd-lp-top: 32px;
+	--snd-lp-border: #c3c4c7;
+	--snd-lp-bg: #f0f0f1;
+	--snd-lp-stage: #dcdcde;
+}
+
+@media screen and (max-width: 782px) {
+	:root {
+		--snd-lp-top: 46px;
+	}
+}
+
+/* ---------------------------------------------------------------- Button */
+
+/* Bleibt inline-block wie "Seite hinzufuegen": WordPress richtet die
+   Header-Buttons an der Grundlinie der Ueberschrift aus. inline-flex
+   wuerde die Grundlinie auf das Icon legen und den Button verschieben. */
+.snd-lp-toggle .dashicons {
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+	margin-right: 4px;
+	vertical-align: middle;
+	position: relative;
+	top: -1px;
+}
+
+.snd-lp-toggle[aria-pressed="true"] {
+	background: #2271b1;
+	border-color: #2271b1;
+	color: #fff;
+}
+
+/* ---------------------------------------------------------------- Layout */
+
+body.snd-lp-active #wpcontent,
+body.snd-lp-active #wpfooter {
+	margin-right: var(--snd-lp-width);
+}
+
+body.snd-lp-resizing,
+body.snd-lp-resizing * {
+	cursor: col-resize !important;
+	user-select: none !important;
+}
+
+/* Waehrend des Ziehens wuerde das iframe die Mausereignisse schlucken. */
+body.snd-lp-resizing .snd-lp-frame {
+	pointer-events: none;
+}
+
+.snd-lp-panel {
+	position: fixed;
+	z-index: 9989; /* unter Media-Modal (160000) und Admin-Bar (99999) */
+	top: var(--snd-lp-top);
+	right: 0;
+	bottom: 0;
+	width: var(--snd-lp-width);
+	display: none;
+	flex-direction: column;
+	background: var(--snd-lp-bg);
+	border-left: 1px solid var(--snd-lp-border);
+	box-sizing: border-box;
+}
+
+body.snd-lp-active .snd-lp-panel {
+	display: flex;
+}
+
+.snd-lp-resizer {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: -4px;
+	width: 8px;
+	cursor: col-resize;
+	z-index: 2;
+}
+
+.snd-lp-resizer:hover,
+.snd-lp-resizer:focus-visible,
+body.snd-lp-resizing .snd-lp-resizer {
+	background: linear-gradient(to right, transparent 3px, #2271b1 3px, #2271b1 5px, transparent 5px);
+	outline: none;
+}
+
+/* --------------------------------------------------------------- Toolbar */
+
+.snd-lp-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 8px;
+	padding: 8px 10px;
+	background: #fff;
+	border-bottom: 1px solid var(--snd-lp-border);
+}
+
+.snd-lp-toolbar select,
+.snd-lp-toolbar input[type="number"] {
+	min-height: 30px;
+	font-size: 13px;
+}
+
+.snd-lp-toolbar input[type="number"] {
+	width: 72px;
+}
+
+.snd-lp-size {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	color: #50575e;
+}
+
+.snd-lp-spacer {
+	flex: 1;
+}
+
+.snd-lp-toolbar .button.snd-lp-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 32px;
+	padding: 0 6px;
+}
+
+.snd-lp-toolbar .button.snd-lp-icon .dashicons {
+	font-size: 18px;
+	width: 18px;
+	height: 18px;
+}
+
+.snd-lp-status {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 12px;
+	color: #50575e;
+	white-space: nowrap;
+}
+
+.snd-lp-status::before {
+	content: "";
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: #dba617;
+}
+
+.snd-lp-status[data-state="connected"]::before {
+	background: #00a32a;
+}
+
+.snd-lp-status[data-state="updating"]::before {
+	background: #2271b1;
+	animation: snd-lp-pulse 0.8s ease-in-out infinite alternate;
+}
+
+.snd-lp-status[data-state="error"]::before {
+	background: #d63638;
+}
+
+@keyframes snd-lp-pulse {
+	to {
+		opacity: 0.3;
+	}
+}
+
+.snd-lp-notice {
+	margin: 0;
+	padding: 8px 12px;
+	font-size: 12px;
+	background: #fcf9e8;
+	border-bottom: 1px solid #f0c33c;
+}
+
+.snd-lp-notice[hidden] {
+	display: none;
+}
+
+.snd-lp-notice[data-type="error"] {
+	background: #fcf0f1;
+	border-color: #d63638;
+}
+
+/* ----------------------------------------------------------------- Stage */
+
+.snd-lp-stage {
+	position: relative;
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	/* Platz fuer den Scrollbalken immer reservieren: sonst wuerde er beim
+	   Einpassen die Breite verringern und einen zweiten, waagerechten
+	   Scrollbalken erzeugen. */
+	scrollbar-gutter: stable;
+	background: var(--snd-lp-stage);
+}
+
+.snd-lp-stage[data-mode="device"] {
+	padding: 16px;
+}
+
+/* Nimmt die skalierte Groesse ein, damit Scrollbalken stimmen. */
+.snd-lp-viewport {
+	position: relative;
+	margin: 0 auto;
+	overflow: hidden;
+}
+
+.snd-lp-stage[data-mode="device"] .snd-lp-viewport {
+	box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+	background: #fff;
+}
+
+.snd-lp-frame {
+	display: block;
+	border: 0;
+	background: #fff;
+	transform-origin: 0 0;
+}
+
+/* Auf kleinen Bildschirmen ist ein Split-Screen nicht sinnvoll: das Panel
+   legt sich dann ueber den Editor. */
+@media screen and (max-width: 960px) {
+	body.snd-lp-active #wpcontent,
+	body.snd-lp-active #wpfooter {
+		margin-right: 0;
+	}
+
+	.snd-lp-panel {
+		width: 100% !important;
+		left: 0;
+	}
+
+	.snd-lp-resizer {
+		display: none;
+	}
+}
